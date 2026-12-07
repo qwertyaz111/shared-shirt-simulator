@@ -19,22 +19,16 @@
         }
 
         .controls { display: flex; flex-direction: column; gap: 12px; }
-        .input-group { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 15px; border-radius: 12px; }
-        .group-a { background: #fff0e0; border: 1px solid #ffe0c0; }
-        .group-b { background: #e0f0ff; border: 1px solid #c0e0ff; }
-        
-        input, select { padding: 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
-        .num-input { width: 65px; }
-        .color-picker { 
-            width: 35px; 
-            height: 35px; 
-            border: none; 
-            background: none; 
-            cursor: pointer; 
-            padding: 0; 
-            vertical-align: middle;
-        }
-        .hint { font-size: 10px; color: #888; display: block; margin-bottom: 2px; }
+        .input-group { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; text-align: left; }
+        .group-a { background: #fff5f0; border: 1px solid #ffe0d0; }
+        .group-b { background: #f0f7ff; border: 1px solid #d0e7ff; }
+        .section-header { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+        .section-header strong { font-size: 15px; color: #444; }
+        .input-row { display: flex; gap: 8px; align-items: flex-end; width: 100%; }
+        .input-item { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+        .hint { font-size: 10px; color: #999; margin-bottom: 2px; font-weight: bold; }
+        input, select { padding: 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; background: white; color: #333; width: 100%; box-sizing: border-box; }
+        .color-picker { width: 100%; height: 38px; border: 2px solid #999; border-radius: 4px; cursor: pointer; padding: 0; background: none; appearance: none; -webkit-appearance: none; }
 
         .share-area { margin-top: 20px; border-top: 1px dashed #ccc; padding-top: 20px; }
         .btn-share { background: #000; color: #fff; border: none; padding: 10px 24px; border-radius: 25px; cursor: pointer; font-weight: bold; font-size: 14px; margin-bottom: 20px; }
@@ -77,29 +71,25 @@
 
     <div class="controls">
         <div class="input-group group-a">
-            <strong>貸す人</strong>
-            <input type="text" id="nameA" placeholder="名前" oninput="update()" style="width:90px">
-            <select id="genderA" onchange="update()">
-                <option value="male">男</option>
-                <option value="female">女</option>
-            </select>
-            <div><span class="hint">身長(cm)</span><input type="number" id="heightA" class="num-input" value="171.5" oninput="update()"></div>
-            <div>
-                <span class="hint">シャツ色</span>
-                <input type="color" id="colorShirt" class="color-picker" value="#e3efff" oninput="update()">
+            <div class="section-header"><strong>貸す人</strong></div>
+            <div class="input-row">
+                <div class="input-item"><span class="hint">名前</span><input type="text" id="nameA" placeholder="名前" oninput="update()"></div>
+                <div class="input-item" style="flex: 0.6;"><span class="hint">性別</span><select id="genderA" onchange="update()"><option value="male">男</option><option value="female">女</option></select></div>
+            </div>
+            <div class="input-row">
+                <div class="input-item"><span class="hint">身長 (cm)</span><input type="number" id="heightA" value="171.5" step="0.1" oninput="update()"></div>
+                <div class="input-item" style="flex: 0.35;"><span class="hint">シャツ色</span><input type="color" id="colorShirt" class="color-picker" value="#e3efff" oninput="update()"></div>
             </div>
         </div>
         <div class="input-group group-b">
-            <strong>着る人</strong>
-            <input type="text" id="nameB" placeholder="名前" oninput="update()" style="width:90px">
-            <select id="genderB" onchange="update()">
-                <option value="male">男</option>
-                <option value="female" selected>女</option>
-            </select>
-            <div><span class="hint">身長(cm)</span><input type="number" id="heightB" class="num-input" value="158" oninput="update()"></div>
-            <div>
-                <span class="hint">肌の色</span>
-                <input type="color" id="colorBody" class="color-picker" value="#ffcc99" oninput="update()">
+            <div class="section-header"><strong>着る人</strong></div>
+            <div class="input-row">
+                <div class="input-item"><span class="hint">名前</span><input type="text" id="nameB" placeholder="名前" oninput="update()"></div>
+                <div class="input-item" style="flex: 0.6;"><span class="hint">性別</span><select id="genderB" onchange="update()"><option value="male">男</option><option value="female" selected>女</option></select></div>
+            </div>
+            <div class="input-row">
+                <div class="input-item"><span class="hint">身長 (cm)</span><input type="number" id="heightB" value="158" step="0.1" oninput="update()"></div>
+                <div class="input-item" style="flex: 0.35;"><span class="hint">肌の色</span><input type="color" id="colorBody" class="color-picker" value="#ffcc99" oninput="update()"></div>
             </div>
         </div>
     </div>
