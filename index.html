@@ -116,15 +116,19 @@
 
 <script>
 function bodyOf(h, gender) {
+    // シリーズの3Dマネキン（createMannequin）と同じ比率
     const m = gender === 'male';
+    const torsoW = h * (m ? 0.26 : 0.21) / 1.7;
     return {
         h,
-        shoulderW: h * (m ? 0.125 : 0.110),
-        torsoH:    h * 0.285,
-        legLen:    h * 0.455,
-        headR:      h * 0.075,
-        shirtLen:  h * 0.410,
-        armLen:    h * 0.355, 
+        headH: h * 0.13,
+        neckH: h * 0.05,
+        torsoH: h * 0.37,
+        legH: h * 0.45,
+        torsoW,
+        armThick: torsoW * 0.3,
+        armLen: h * 0.38,
+        shirtLen: h * 0.41,
     };
 }
 
@@ -138,64 +142,68 @@ function update() {
 
     const pA = bodyOf(hA, gA);
     const pB = bodyOf(hB, gB);
-    
+
     const svgEl = document.getElementById('scene-svg');
-    const containerWidth = document.getElementById('displayArea').clientWidth; 
+    const containerWidth = document.getElementById('displayArea').clientWidth;
     const canvasH = 400;
-    const S = (canvasH * 0.8) / Math.max(hA, hB); 
+    const S = (canvasH * 0.8) / Math.max(hA, hB);
+    const cx = containerWidth / 2;
+    const groundY = canvasH * 0.92;
 
-    const headR = pB.headR * S;
-    const neckH = hB * 0.04 * S;
+    // 着る人（B）のマネキン寸法
+    const legPx = pB.legH * S;
     const torsoPx = pB.torsoH * S;
-    const legPx = pB.legLen * S;
-    const footH = hB * 0.025 * S;
-    
-    const oy = canvasH * 0.9; 
+    const torsoW = pB.torsoW * S;
+    const hipY = groundY - legPx;
+    const torsoTopY = hipY - torsoPx;
+    const shoulderY = torsoTopY + torsoW * 0.15;
+    const shoulderX = torsoW / 2 + pB.armThick * S * 0.2;
+    const headR = pB.headH * 0.8 * S;
+    const headCY = groundY - (hB - pB.headH * 0.5) * S;
+    const eyeY = groundY - hB * 0.94 * S;
+    const neckW = pB.headH * 0.6 * S;
+    const neckTopY = groundY - hB * S + pB.headH * S;
+    const armLen = pB.armLen * S;
+    const armThick = pB.armThick * S;
+    const legW = torsoW * 0.4;
+    const armAngle = 0.32; // 縦から外へ開く角度
+    const armDX = Math.sin(armAngle), armDY = Math.cos(armAngle);
 
-    const ankleY = -footH;
-    const hipY = ankleY - legPx;
-    const shldrY = hipY - torsoPx;
-    const headCY = shldrY - neckH - headR;
-
-    const sw = pB.shoulderW * S;
-    const ssw = pA.shoulderW * S;
-    const myArmLen = pB.armLen * S;
-    const handR = headR * 0.55;
-
-    const baseShirtSleeveL = (pA.armLen * S) - handR;
+    // シャツ（貸す人Aの寸法）
+    const shirtW = pA.torsoW * S + 10;
     const shirtH = pA.shirtLen * S;
-    const armAngle = 0.4;
-    const shirtStrokeW = ssw * 0.85;
+    const sleeveLen = pA.armLen * S;
+    const sleeveW = pA.armThick * S + 10;
 
-    const cx = containerWidth / 2; 
-
-    const rHandX = cx + sw + (myArmLen * Math.cos(armAngle));
-    const rHandY = oy + shldrY + (myArmLen * Math.sin(armAngle));
-    const lHandX = cx - sw - (myArmLen * Math.cos(armAngle));
-    const lHandY = oy + shldrY + (myArmLen * Math.sin(armAngle));
-
+    const op = 'opacity="0.85"';
     let html = '';
+    // 脚（箱型・足先なし）
+    [-1, 1].forEach(side => {
+        html += `<rect x="${cx + side * torsoW * 0.25 - legW / 2}" y="${hipY}" width="${legW}" height="${legPx}" fill="${BODY}" ${op}/>`;
+    });
+    // 腕（箱型）
+    [-1, 1].forEach(side => {
+        const sx = cx + side * shoulderX;
+        html += `<line x1="${sx}" y1="${shoulderY}" x2="${sx + side * armDX * armLen}" y2="${shoulderY + armDY * armLen}" stroke="${BODY}" stroke-width="${armThick}" stroke-linecap="butt" ${op}/>`;
+    });
+    // 胴体（箱型）
+    html += `<rect x="${cx - torsoW / 2}" y="${torsoTopY}" width="${torsoW}" height="${torsoPx}" fill="${BODY}" ${op}/>`;
+    // シャツ袖
+    [-1, 1].forEach(side => {
+        const sx = cx + side * shoulderX;
+        html += `<line x1="${sx}" y1="${shoulderY}" x2="${sx + side * armDX * sleeveLen}" y2="${shoulderY + armDY * sleeveLen}" stroke="${SHIRT}" stroke-width="${sleeveW}" stroke-linecap="butt" opacity="0.78"/>`;
+    });
+    // シャツ本体
+    html += `<rect x="${cx - shirtW / 2}" y="${torsoTopY}" width="${shirtW}" height="${shirtH}" rx="4" fill="${SHIRT}" opacity="0.78" style="filter:drop-shadow(0 3px 5px rgba(0,0,0,0.12))"/>`;
+    // 首・頭・目
+    html += `<rect x="${cx - neckW / 2}" y="${neckTopY}" width="${neckW}" height="${pB.neckH * S}" fill="${BODY}" ${op}/>`;
+    html += `<circle cx="${cx}" cy="${headCY}" r="${headR}" fill="${BODY}" ${op}/>`;
+    [-1, 1].forEach(side => {
+        html += `<circle cx="${cx + side * pB.headH * 0.28 * S}" cy="${eyeY}" r="${pB.headH * 0.12 * S}" fill="#222222"/>`;
+    });
 
-    const bodyOpacity = "0.8";
-    html += `<circle cx="${cx}" cy="${oy+headCY}" r="${headR}" fill="${BODY}" opacity="${bodyOpacity}"/>`;
-    html += `<rect x="${cx - sw*0.2}" y="${oy+shldrY-neckH}" width="${sw*0.4}" height="${neckH}" fill="${BODY}" opacity="${bodyOpacity}"/>`;
-    html += `<path d="M${cx-sw} ${oy+shldrY} Q${cx-sw*0.9} ${oy+hipY} ${cx-sw*0.7} ${oy+hipY} L${cx+sw*0.7} ${oy+hipY} Q${cx+sw*0.9} ${oy+hipY} ${cx+sw} ${oy+shldrY} Z" fill="${BODY}" opacity="${bodyOpacity}"/>`;
-    html += `<line x1="${cx-sw*0.4}" y1="${oy+hipY}" x2="${cx-sw*0.35}" y2="${oy+ankleY}" stroke="${BODY}" stroke-width="${sw*0.7}" stroke-linecap="round" opacity="${bodyOpacity}"/>`;
-    html += `<line x1="${cx+sw*0.4}" y1="${oy+hipY}" x2="${cx+sw*0.35}" y2="${oy+ankleY}" stroke="${BODY}" stroke-width="${sw*0.7}" stroke-linecap="round" opacity="${bodyOpacity}"/>`;
-
-    const armCommon = `stroke="${BODY}" stroke-width="${sw*0.5}" stroke-linecap="round" opacity="${bodyOpacity}"`;
-    html += `<line x1="${cx-sw}" y1="${oy+shldrY+sw*0.1}" x2="${lHandX}" y2="${lHandY}" ${armCommon} />`;
-    html += `<line x1="${cx+sw}" y1="${oy+shldrY+sw*0.1}" x2="${rHandX}" y2="${rHandY}" ${armCommon} />`;
-    html += `<circle cx="${lHandX}" cy="${lHandY}" r="${handR}" fill="${BODY}"/>`;
-    html += `<circle cx="${rHandX}" cy="${rHandY}" r="${handR}" fill="${BODY}"/>`;
-
-    const shirtOpacity = "0.9";
-    const slvL_X = (baseShirtSleeveL * Math.cos(armAngle));
-    const slvL_Y = (baseShirtSleeveL * Math.sin(armAngle));
-    
-    html += `<rect x="${cx-ssw}" y="${oy+shldrY}" width="${ssw*2}" height="${shirtH}" rx="5" fill="${SHIRT}" opacity="${shirtOpacity}" style="filter:drop-shadow(0 3px 5px rgba(0,0,0,0.12))"/>`;
-    html += `<line x1="${cx-ssw}" y1="${oy+shldrY+ssw*0.1}" x2="${cx-ssw-slvL_X}" y2="${oy+shldrY+slvL_Y}" stroke="${SHIRT}" stroke-width="${shirtStrokeW}" stroke-linecap="butt" opacity="${shirtOpacity}" />`;
-    html += `<line x1="${cx+ssw}" y1="${oy+shldrY+ssw*0.1}" x2="${cx+ssw+slvL_X}" y2="${oy+shldrY+slvL_Y}" stroke="${SHIRT}" stroke-width="${shirtStrokeW}" stroke-linecap="butt" opacity="${shirtOpacity}" />`;
+    const nameB = document.getElementById('nameB').value || 'B';
+    html += `<text x="${cx}" y="${groundY - hB * S - 14}" text-anchor="middle" font-size="15" font-weight="bold" fill="#333">${nameB} (${hB.toFixed(1)}cm)</text>`;
 
     svgEl.setAttribute('width', containerWidth);
     svgEl.setAttribute('height', canvasH);
