@@ -72,25 +72,25 @@
 
     <div class="controls">
         <div class="input-group group-a">
-            <div class="section-header"><strong>貸す人</strong></div>
+            <div class="section-header"><strong>A (着る人)</strong></div>
             <div class="input-row">
-                <div class="input-item"><span class="hint">名前</span><input type="text" id="nameA" placeholder="名前" oninput="update()"></div>
-                <div class="input-item" style="flex: 0.6;"><span class="hint">性別</span><select id="genderA" onchange="update()"><option value="male">男</option><option value="female">女</option></select></div>
+                <div class="input-item"><span class="hint">名前</span><input type="text" id="nameA" placeholder="名前A" oninput="update()"></div>
+                <div class="input-item" style="flex: 0.6;"><span class="hint">性別</span><select id="genderA" onchange="update()"><option value="male">男</option><option value="female" selected>女</option></select></div>
             </div>
             <div class="input-row">
-                <div class="input-item"><span class="hint">身長 (cm)</span><input type="number" id="heightA" value="171.5" step="0.1" oninput="update()"></div>
-                <div class="input-item" style="flex: 0.35;"><span class="hint">シャツ色</span><input type="color" id="colorShirt" class="color-picker" value="#e3efff" oninput="update()"></div>
+                <div class="input-item"><span class="hint">身長 (cm)</span><input type="number" id="heightA" value="158.0" step="0.1" oninput="update()"></div>
+                <div class="input-item" style="flex: 0.35;"><span class="hint">肌の色</span><input type="color" id="colorBody" class="color-picker" value="#ffcc99" oninput="update()"></div>
             </div>
         </div>
         <div class="input-group group-b">
-            <div class="section-header"><strong>着る人</strong></div>
+            <div class="section-header"><strong>B (貸す人)</strong></div>
             <div class="input-row">
-                <div class="input-item"><span class="hint">名前</span><input type="text" id="nameB" placeholder="名前" oninput="update()"></div>
-                <div class="input-item" style="flex: 0.6;"><span class="hint">性別</span><select id="genderB" onchange="update()"><option value="male">男</option><option value="female" selected>女</option></select></div>
+                <div class="input-item"><span class="hint">名前</span><input type="text" id="nameB" placeholder="名前B" oninput="update()"></div>
+                <div class="input-item" style="flex: 0.6;"><span class="hint">性別</span><select id="genderB" onchange="update()"><option value="male" selected>男</option><option value="female">女</option></select></div>
             </div>
             <div class="input-row">
-                <div class="input-item"><span class="hint">身長 (cm)</span><input type="number" id="heightB" value="158" step="0.1" oninput="update()"></div>
-                <div class="input-item" style="flex: 0.35;"><span class="hint">肌の色</span><input type="color" id="colorBody" class="color-picker" value="#ffcc99" oninput="update()"></div>
+                <div class="input-item"><span class="hint">身長 (cm)</span><input type="number" id="heightB" value="171.5" step="0.1" oninput="update()"></div>
+                <div class="input-item" style="flex: 0.35;"><span class="hint">シャツ色</span><input type="color" id="colorShirt" class="color-picker" value="#e3efff" oninput="update()"></div>
             </div>
         </div>
     </div>
@@ -134,8 +134,8 @@ function bodyOf(h, gender) {
 }
 
 function update() {
-    const hA = parseFloat(document.getElementById('heightA').value) || 171.5;
-    const hB = parseFloat(document.getElementById('heightB').value) || 158;
+    const hA = parseFloat(document.getElementById('heightA').value) || 158;
+    const hB = parseFloat(document.getElementById('heightB').value) || 171.5;
     const gA = document.getElementById('genderA').value;
     const gB = document.getElementById('genderB').value;
     const BODY = document.getElementById('colorBody').value;
@@ -151,30 +151,30 @@ function update() {
     const cx = containerWidth / 2;
     const groundY = canvasH * 0.92;
 
-    // 着る人（B）のマネキン寸法
-    const legPx = pB.legH * S;
-    const torsoPx = pB.torsoH * S;
-    const torsoW = pB.torsoW * S;
+    // 着る人（A）のマネキン寸法
+    const legPx = pA.legH * S;
+    const torsoPx = pA.torsoH * S;
+    const torsoW = pA.torsoW * S;
     const hipY = groundY - legPx;
     const torsoTopY = hipY - torsoPx;
     const shoulderY = torsoTopY + torsoW * 0.15;
-    const shoulderX = torsoW / 2 + pB.armThick * S * 0.2;
-    const headR = pB.headH * 0.8 * S;
-    const headCY = groundY - (hB - pB.headH * 0.5) * S;
-    const eyeY = groundY - hB * 0.94 * S;
-    const neckW = pB.headH * 0.6 * S;
-    const neckTopY = groundY - hB * S + pB.headH * S;
-    const armLen = pB.armLen * S;
-    const armThick = pB.armThick * S;
+    const shoulderX = torsoW / 2 + pA.armThick * S * 0.2;
+    const headR = pA.headH * 0.8 * S;
+    const headCY = groundY - (hA - pA.headH * 0.5) * S;
+    const eyeY = groundY - hA * 0.94 * S;
+    const neckW = pA.headH * 0.6 * S;
+    const neckTopY = groundY - hA * S + pA.headH * S;
+    const armLen = pA.armLen * S;
+    const armThick = pA.armThick * S;
     const legW = torsoW * 0.4;
     const armAngle = 0.32; // 縦から外へ開く角度
     const armDX = Math.sin(armAngle), armDY = Math.cos(armAngle);
 
-    // シャツ（貸す人Aの寸法）
-    const shirtW = pA.torsoW * S + 10;
-    const shirtH = pA.shirtLen * S;
-    const sleeveLen = pA.armLen * S;
-    const sleeveW = pA.armThick * S + 10;
+    // シャツ（貸す人Bの寸法）
+    const shirtW = pB.torsoW * S + 10;
+    const shirtH = pB.shirtLen * S;
+    const sleeveLen = pB.armLen * S;
+    const sleeveW = pB.armThick * S + 10;
 
     const op = 'opacity="0.85"';
     let html = '';
@@ -197,14 +197,14 @@ function update() {
     // シャツ本体
     html += `<rect x="${cx - shirtW / 2}" y="${torsoTopY}" width="${shirtW}" height="${shirtH}" rx="4" fill="${SHIRT}" opacity="0.78" style="filter:drop-shadow(0 3px 5px rgba(0,0,0,0.12))"/>`;
     // 首・頭・目
-    html += `<rect x="${cx - neckW / 2}" y="${neckTopY}" width="${neckW}" height="${pB.neckH * S}" fill="${BODY}" ${op}/>`;
+    html += `<rect x="${cx - neckW / 2}" y="${neckTopY}" width="${neckW}" height="${pA.neckH * S}" fill="${BODY}" ${op}/>`;
     html += `<circle cx="${cx}" cy="${headCY}" r="${headR}" fill="${BODY}" ${op}/>`;
     [-1, 1].forEach(side => {
-        html += `<circle cx="${cx + side * pB.headH * 0.28 * S}" cy="${eyeY}" r="${pB.headH * 0.12 * S}" fill="#222222"/>`;
+        html += `<circle cx="${cx + side * pA.headH * 0.28 * S}" cy="${eyeY}" r="${pA.headH * 0.12 * S}" fill="#222222"/>`;
     });
 
-    const nameB = document.getElementById('nameB').value || 'B';
-    html += `<text x="${cx}" y="${groundY - hB * S - 14}" text-anchor="middle" font-size="15" font-weight="bold" fill="#333">${nameB} (${hB.toFixed(1)}cm)</text>`;
+    const nameA = document.getElementById('nameA').value || 'A';
+    html += `<text x="${cx}" y="${groundY - hA * S - 14}" text-anchor="middle" font-size="15" font-weight="bold" fill="#333">${nameA} (${hA.toFixed(1)}cm)</text>`;
 
     svgEl.setAttribute('width', containerWidth);
     svgEl.setAttribute('height', canvasH);
@@ -212,7 +212,7 @@ function update() {
 }
 
 function shareOnX() {
-    const text = encodeURIComponent(`${document.getElementById('nameA').value || 'A'}(${document.getElementById('heightA').value}cm)のシャツを${document.getElementById('nameB').value || 'B'}(${document.getElementById('heightB').value}cm)が着てみた！\n#彼シャツシミュレーター\n`);
+    const text = encodeURIComponent(`${document.getElementById('nameB').value || 'B'}(${document.getElementById('heightB').value}cm)のシャツを${document.getElementById('nameA').value || 'A'}(${document.getElementById('heightA').value}cm)が着てみた！\n#彼シャツシミュレーター\n`);
     const url = encodeURIComponent(window.location.href);
     window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank');
 }
@@ -223,7 +223,7 @@ window.onresize = update;
 <script>
 (() => {
   const KEY = 'taikakusa-profile-v1';
-  const SWAP_AB = true;
+  const SWAP_AB = false;
   const keys = ['nameA','heightA','colorA','nameB','heightB','colorB'];
   const elFor = key => {
     const base = key.slice(0, -1);
