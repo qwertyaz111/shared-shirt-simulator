@@ -212,7 +212,7 @@ function update() {
 }
 
 function shareOnX() {
-    const text = encodeURIComponent(`${document.getElementById('nameA').value || '彼'}(${document.getElementById('heightA').value}cm)のシャツを${document.getElementById('nameB').value || '私'}(${document.getElementById('heightB').value}cm)が着てみた！\n#彼シャツシミュレーター\n`);
+    const text = encodeURIComponent(`${document.getElementById('nameA').value || 'A'}(${document.getElementById('heightA').value}cm)のシャツを${document.getElementById('nameB').value || 'B'}(${document.getElementById('heightB').value}cm)が着てみた！\n#彼シャツシミュレーター\n`);
     const url = encodeURIComponent(window.location.href);
     window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank');
 }
