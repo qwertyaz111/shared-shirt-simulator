@@ -162,7 +162,7 @@ function update() {
     const headR = pA.headH * 0.8 * S;
     const headCY = groundY - (hA - pA.headH * 0.5) * S;
     const eyeY = groundY - hA * 0.94 * S;
-    const neckW = pA.headH * 0.6 * S;
+    const neckW = pA.torsoW * 0.5 * S; // 首幅=胴体の奥行き(torsoW*0.5)
     const neckTopY = groundY - hA * S + pA.headH * S;
     const armLen = pA.armLen * S;
     const armThick = pA.armThick * S;
