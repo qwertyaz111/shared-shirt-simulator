@@ -189,15 +189,22 @@ function update() {
     });
     // 胴体（箱型）
     html += `<rect x="${cx - torsoW / 2}" y="${torsoTopY}" width="${torsoW}" height="${torsoPx}" fill="${BODY}" ${op}/>`;
+    // シャツ（袖＋本体を1つのグループにして透過はグループ全体に1回だけ掛ける。
+    // 袖と本体が重なる部分で透過が二重に重なって濃く・灰色っぽくならないように）
+    html += `<g opacity="0.78" style="filter:drop-shadow(0 3px 5px rgba(0,0,0,0.12))">`;
     // シャツ袖
     [-1, 1].forEach(side => {
         const sx = cx + side * shoulderX;
-        html += `<line x1="${sx}" y1="${shoulderY}" x2="${sx + side * armDX * sleeveLen}" y2="${shoulderY + armDY * sleeveLen}" stroke="${SHIRT}" stroke-width="${sleeveW}" stroke-linecap="butt" opacity="0.78"/>`;
+        html += `<line x1="${sx}" y1="${shoulderY}" x2="${sx + side * armDX * sleeveLen}" y2="${shoulderY + armDY * sleeveLen}" stroke="${SHIRT}" stroke-width="${sleeveW}" stroke-linecap="butt"/>`;
     });
-    // シャツ本体
-    html += `<rect x="${cx - shirtW / 2}" y="${torsoTopY}" width="${shirtW}" height="${shirtH}" rx="4" fill="${SHIRT}" opacity="0.78" style="filter:drop-shadow(0 3px 5px rgba(0,0,0,0.12))"/>`;
-    // 首・頭・目
-    html += `<rect x="${cx - neckW / 2}" y="${neckTopY}" width="${neckW}" height="${pA.neckH * S}" fill="${BODY}" ${op}/>`;
+    // シャツ本体（首元だけ浅く開けて、首がシャツの上辺に直接乗って見えないようにする）
+    const scoopW = Math.min(neckW + 4 * S, shirtW * 0.7);
+    const scoopD = 5 * S;
+    const shirtTop = torsoTopY, shirtBot = torsoTopY + shirtH;
+    html += `<path d="M ${cx - shirtW / 2 + 4} ${shirtTop} L ${cx - scoopW / 2} ${shirtTop} Q ${cx} ${shirtTop + scoopD * 2} ${cx + scoopW / 2} ${shirtTop} L ${cx + shirtW / 2 - 4} ${shirtTop} Q ${cx + shirtW / 2} ${shirtTop} ${cx + shirtW / 2} ${shirtTop + 4} L ${cx + shirtW / 2} ${shirtBot - 4} Q ${cx + shirtW / 2} ${shirtBot} ${cx + shirtW / 2 - 4} ${shirtBot} L ${cx - shirtW / 2 + 4} ${shirtBot} Q ${cx - shirtW / 2} ${shirtBot} ${cx - shirtW / 2} ${shirtBot - 4} L ${cx - shirtW / 2} ${shirtTop + 4} Q ${cx - shirtW / 2} ${shirtTop} ${cx - shirtW / 2 + 4} ${shirtTop} Z" fill="${SHIRT}"/>`;
+    html += `</g>`;
+    // 首・頭・目（首は首元の開きの中まで伸ばして、胴と切れ目なくつなげる）
+    html += `<rect x="${cx - neckW / 2}" y="${neckTopY}" width="${neckW}" height="${pA.neckH * S + scoopD * 0.45}" fill="${BODY}" ${op}/>`;
     html += `<circle cx="${cx}" cy="${headCY}" r="${headR}" fill="${BODY}" ${op}/>`;
     [-1, 1].forEach(side => {
         html += `<circle cx="${cx + side * pA.headH * 0.28 * S}" cy="${eyeY}" r="${pA.headH * 0.12 * S}" fill="#222222"/>`;
