@@ -117,19 +117,22 @@
 
 <script>
 function bodyOf(h, gender) {
-    // シリーズの3Dマネキン（createMannequin）と同じ比率
+    // シリーズの3Dマネキン（createMannequin）と同じ比率。
+    // 頭頂（中心0.935h＋頭円半径0.104h＝1.039h）が入力身長に一致するよう、
+    // 形・比率そのまま全体を1/1.039に縮めたモデル高さで寸法を出す（シャツもBのモデル寸法）。
+    const mh = h / 1.039;
     const m = gender === 'male';
-    const torsoW = h * (m ? 0.26 : 0.21) / 1.7;
+    const torsoW = mh * (m ? 0.26 : 0.21) / 1.7;
     return {
-        h,
-        headH: h * 0.13,
-        neckH: h * 0.05,
-        torsoH: h * 0.37,
-        legH: h * 0.45,
+        h: mh,
+        headH: mh * 0.13,
+        neckH: mh * 0.05,
+        torsoH: mh * 0.37,
+        legH: mh * 0.45,
         torsoW,
         armThick: torsoW * 0.3,
-        armLen: h * 0.38,
-        shirtLen: h * 0.41,
+        armLen: mh * 0.38,
+        shirtLen: mh * 0.41,
     };
 }
 
@@ -160,10 +163,10 @@ function update() {
     const shoulderY = torsoTopY + torsoW * 0.15;
     const shoulderX = torsoW / 2 + pA.armThick * S * 0.2;
     const headR = pA.headH * 0.8 * S;
-    const headCY = groundY - (hA - pA.headH * 0.5) * S;
-    const eyeY = groundY - hA * 0.94 * S;
+    const headCY = groundY - (pA.h - pA.headH * 0.5) * S; // pA.hはモデル高さ（頭頂＝入力身長hA）
+    const eyeY = groundY - pA.h * 0.94 * S;
     const neckW = pA.torsoW * 0.5 * S; // 首幅=胴体の奥行き(torsoW*0.5)
-    const neckTopY = groundY - hA * S + pA.headH * S;
+    const neckTopY = groundY - pA.h * S + pA.headH * S;
     const armLen = pA.armLen * S;
     const armThick = pA.armThick * S;
     const legW = torsoW * 0.4;
